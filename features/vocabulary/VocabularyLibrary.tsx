@@ -96,7 +96,7 @@ export function VocabularyLibrary() {
   const extraFilters = (
     <Grid container spacing={1.25}>
       <Grid size={{ xs: 12, sm: 6 }}>
-        <FormControl fullWidth size="small">
+        <FormControl fullWidth>
           <InputLabel>ชนิดของคำ</InputLabel>
           <Select label="ชนิดของคำ" value={pos} onChange={(event) => setParam("pos", event.target.value)}>
             <MenuItem value="all">ทุกชนิด</MenuItem>
@@ -105,7 +105,7 @@ export function VocabularyLibrary() {
         </FormControl>
       </Grid>
       <Grid size={{ xs: 12, sm: 6 }}>
-        <FormControl fullWidth size="small">
+        <FormControl fullWidth>
           <InputLabel>สถานการณ์</InputLabel>
           <Select label="สถานการณ์" value={topic} onChange={(event) => setParam("topic", event.target.value)}>
             <MenuItem value="all">ทุกสถานการณ์</MenuItem>
@@ -117,7 +117,7 @@ export function VocabularyLibrary() {
   );
 
   return (
-    <Box sx={{ maxWidth: 1100, mx: "auto", p: { xs: 2, sm: 3, lg: 5 } }}>
+    <Box sx={{ maxWidth: 1100, mx: "auto", p: { xs: 2.5, sm: 4, lg: 5 } }}>
       <PageHeader
         eyebrow="VOCABULARY"
         title="คลังคำศัพท์"
@@ -129,7 +129,6 @@ export function VocabularyLibrary() {
         <CardContent sx={{ p: { xs: 2, sm: 3 }, "&:last-child": { pb: { xs: 2, sm: 3 } } }}>
           <TextField
             fullWidth
-            size="small"
             label="ค้นหาคำศัพท์หรือคำแปลไทย"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -157,9 +156,9 @@ export function VocabularyLibrary() {
             </Collapse>
           </Box>
 
-          <Grid container spacing={1.25} sx={{ display: { xs: "none", sm: "flex" }, mt: 0.25 }}>
+          <Grid container spacing={1.5} sx={{ display: { xs: "none", sm: "flex" }, mt: 2 }}>
             <Grid size={4}>
-              <FormControl fullWidth size="small">
+              <FormControl fullWidth>
                 <InputLabel>ระดับ CEFR</InputLabel>
                 <Select label="ระดับ CEFR" value={level} onChange={(event) => setParam("level", event.target.value)}>
                   <MenuItem value="all">ทุกระดับ</MenuItem>
@@ -170,7 +169,7 @@ export function VocabularyLibrary() {
             <Grid size={8}>{extraFilters}</Grid>
           </Grid>
 
-          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mt: 1.5 }}>
+          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mt: 2 }}>
             <Typography sx={{ fontWeight: 800 }}>{filtered.length.toLocaleString("th-TH")} ผลลัพธ์</Typography>
             {(query || level !== "all" || extraFilterCount > 0) && <Button size="small" onClick={resetFilters}>ล้างตัวกรอง</Button>}
           </Stack>

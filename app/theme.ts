@@ -26,6 +26,7 @@ export function createAppTheme(mode: "light" | "dark") {
       MuiCard: { styleOverrides: { root: { borderRadius: 12, boxShadow: mode === "light" ? "0 10px 30px rgba(28, 93, 110, .08)" : "0 10px 30px rgba(0,0,0,.18)", border: `1px solid ${mode === "light" ? "#DCEFF3" : "#1C4455"}` } } },
       MuiChip: { styleOverrides: { root: { fontWeight: 700 } } },
       MuiIconButton: { styleOverrides: { root: { minWidth: 44, minHeight: 44 } } },
+      MuiOutlinedInput: { styleOverrides: { root: { minHeight: 56 } } },
       MuiStack: { defaultProps: { useFlexGap: true } },
     },
   });

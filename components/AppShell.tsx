@@ -5,6 +5,7 @@ import BarChartRounded from "@mui/icons-material/BarChartRounded";
 import GamesRounded from "@mui/icons-material/GamesRounded";
 import HomeRounded from "@mui/icons-material/HomeRounded";
 import LibraryMusicRounded from "@mui/icons-material/LibraryMusicRounded";
+import MoreHorizRounded from "@mui/icons-material/MoreHorizRounded";
 import RateReviewRounded from "@mui/icons-material/RateReviewRounded";
 import SchoolRounded from "@mui/icons-material/SchoolRounded";
 import SettingsRounded from "@mui/icons-material/SettingsRounded";
@@ -36,6 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [online, setOnline] = useState(true);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -59,9 +61,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     {desktop && <Drawer variant="permanent" sx={{ width: 250, "& .MuiDrawer-paper": { width: 250, border: 0, backgroundImage: "none" } }}>{navigation}</Drawer>}
     {!online && <Box role="status" sx={{ position: "fixed", top: 0, left: desktop ? 250 : 0, right: 0, zIndex: 1300, bgcolor: "warning.main", color: "white", textAlign: "center", py: .5, fontWeight: 700 }}>ออฟไลน์อยู่ — บทเรียนที่เปิดแล้วและข้อมูลที่บันทึกยังใช้ได้</Box>}
     <Box component="main" sx={{ ml: desktop ? "250px" : 0, pb: desktop ? 4 : "calc(88px + var(--safe-bottom))", minHeight: "100dvh" }}>{children}</Box>
-    {!desktop && <BottomNavigation showLabels value={mainItems.some((item) => item.href === pathname) ? pathname : "/settings"} onChange={(_, value: string) => router.push(value)} sx={{ position: "fixed", zIndex: 1200, left: 0, right: 0, bottom: 0, height: "calc(68px + var(--safe-bottom))", pb: "var(--safe-bottom)", borderTop: 1, borderColor: "divider", boxShadow: "0 -8px 24px rgba(17, 83, 104, .08)" }}>
-      {mainItems.map((item) => <BottomNavigationAction key={item.href} label={item.label} value={item.href} icon={item.icon} />)}
-      <BottomNavigationAction label="ตั้งค่า" value="/settings" icon={<SettingsRounded />} />
-    </BottomNavigation>}
+    {!desktop && <>
+      <Drawer anchor="bottom" open={moreOpen} onClose={() => setMoreOpen(false)} slotProps={{ paper: { sx: { borderRadius: "12px 12px 0 0", pb: "var(--safe-bottom)" } } }}>
+        <Box sx={{ p: 2.5 }}>
+          <Typography variant="h3">เมนูเพิ่มเติม</Typography>
+          <List sx={{ pt: 1 }}>
+            {moreItems.map((item) => <ListItemButton key={item.href} component={Link} href={item.href} selected={pathname === item.href} onClick={() => setMoreOpen(false)} sx={{ borderRadius: 1, minHeight: 52 }}><ListItemIcon sx={{ minWidth: 42 }}>{item.icon}</ListItemIcon><ListItemText primary={item.label} slotProps={{ primary: { sx: { fontWeight: 700 } } }} /></ListItemButton>)}
+          </List>
+        </Box>
+      </Drawer>
+      <BottomNavigation showLabels value={mainItems.some((item) => item.href === pathname) ? pathname : "more"} onChange={(_, value: string) => value === "more" ? setMoreOpen(true) : router.push(value)} sx={{ position: "fixed", zIndex: 1200, left: 0, right: 0, bottom: 0, height: "calc(68px + var(--safe-bottom))", pb: "var(--safe-bottom)", borderTop: 1, borderColor: "divider", boxShadow: "0 -8px 24px rgba(17, 83, 104, .08)" }}>
+        {mainItems.map((item) => <BottomNavigationAction key={item.href} label={item.label} value={item.href} icon={item.icon} aria-current={pathname === item.href ? "page" : undefined} />)}
+        <BottomNavigationAction label="เพิ่มเติม" value="more" icon={<MoreHorizRounded />} aria-current={mainItems.some((item) => item.href === pathname) ? undefined : "page"} aria-haspopup="dialog" aria-expanded={moreOpen} />
+      </BottomNavigation>
+    </>}
   </Box>;
 }

@@ -22,6 +22,7 @@ test("ตรวจประโยคแล้วข้อความยัง�
 test("refresh แล้ว draft ยังอยู่", async ({ page }) => { await page.goto("/sentence-builder"); const input = page.getByLabel("พิมพ์คำตอบภาษาอังกฤษ"); await input.fill("We plan the meeting today."); await page.waitForTimeout(500); await page.reload(); await expect(input).toHaveValue("We plan the meeting today."); });
 test("เล่นเกมจบและเล่นรอบใหม่ได้คำใหม่", async ({ page }) => { await page.goto("/games/match-meaning"); const words: string[] = []; for (let round = 0; round < 5; round += 1) { words.push((await page.locator(".MuiCard-root h1").textContent()) ?? ""); await page.locator(".MuiCard-root button").first().click(); await page.getByRole("button", { name: round === 4 ? "ดูคะแนน" : "ข้อต่อไป" }).click(); } await expect(page.getByText(/^\d+ คะแนน$/)).toBeVisible(); await page.getByRole("button", { name: "เล่นอีกครั้งด้วยคำใหม่" }).click(); await expect(page.locator(".MuiCard-root h1")).not.toHaveText(words[0]); });
 test("export progress", async ({ page }) => { await page.goto("/settings"); const download = page.waitForEvent("download"); await page.getByRole("button", { name: "Export JSON" }).click(); expect((await download).suggestedFilename()).toMatch(/aquavocab-progress/); });
+test("mobile เปิดเมนูเพิ่มเติมและเข้าหน้าที่ซ่อนไว้ได้", async ({ page }) => { await page.setViewportSize({ width: 320, height: 700 }); await page.goto("/"); const more = page.getByRole("button", { name: "เพิ่มเติม" }); await expect(more).toHaveAttribute("aria-expanded", "false"); await more.click(); await expect(page.getByRole("heading", { name: "เมนูเพิ่มเติม" })).toBeVisible(); for (const name of ["ทบทวน", "สร้างประโยค", "Song Lab", "ความก้าวหน้า", "ตั้งค่า"]) await expect(page.getByRole("link", { name })).toBeVisible(); await page.getByRole("link", { name: "Song Lab" }).click(); await expect(page).toHaveURL(/\/songs$/); await expect(page.getByRole("button", { name: "เพิ่มเติม" })).toHaveAttribute("aria-current", "page"); });
 test("vocabulary ใช้งานได้บน mobile", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/vocabulary");
@@ -30,14 +31,39 @@ test("vocabulary ใช้งานได้บน mobile", async ({ page }) => 
   await expect(page.getByText("5,200 ผลลัพธ์")).toBeVisible();
   await expect(page.getByText(/\[object Object\]/)).toHaveCount(0);
 
+  const firstWord = page.getByRole("heading", { name: "about", exact: true });
+  await expect(firstWord).toBeVisible();
+  expect((await firstWord.boundingBox())?.y).toBeLessThan(700);
+
   const filters = page.getByRole("button", { name: "ตัวกรองเพิ่มเติม" });
   await expect(filters).toHaveAttribute("aria-expanded", "false");
   await filters.click();
   await expect(filters).toHaveAttribute("aria-expanded", "true");
 
-  const firstWord = page.getByRole("heading", { name: "about", exact: true });
-  await expect(firstWord).toBeVisible();
-  expect((await firstWord.boundingBox())?.y).toBeLessThan(700);
+  await expect(page.locator("body").evaluate((body) => body.scrollWidth <= 320)).resolves.toBe(true);
+});
+test("input ขนาดมาตรฐานและหน้ามี gutter ทุก breakpoint", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/vocabulary");
+
+  const search = page.getByLabel("ค้นหาคำศัพท์หรือคำแปลไทย");
+  const level = page.locator(".MuiSelect-select:visible").first();
+  await expect(search.locator("..")).toHaveCSS("height", "56px");
+  await expect(level.locator("..")).toHaveCSS("height", "56px");
+  const searchBox = await search.locator("..").boundingBox();
+  const levelBox = await level.locator("..").boundingBox();
+  expect((levelBox?.y ?? 0) - ((searchBox?.y ?? 0) + (searchBox?.height ?? 0))).toBeGreaterThanOrEqual(16);
+
+  await page.goto("/practice/listening");
+  await expect(page.getByLabel("พิมพ์ประโยคที่ได้ยิน").locator("..")).toHaveCSS("height", "56px");
+  await expect(page.locator(".MuiSelect-select:visible").first().locator("..")).toHaveCSS("height", "56px");
+  const desktopMain = await page.locator("main").boundingBox();
+  const desktopCard = await page.locator(".MuiCard-root").first().boundingBox();
+  expect((desktopCard?.x ?? 0) - (desktopMain?.x ?? 0)).toBeGreaterThanOrEqual(32);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/practice/listening");
+  expect((await page.locator(".MuiCard-root").first().boundingBox())?.x).toBeGreaterThanOrEqual(20);
   await expect(page.locator("body").evaluate((body) => body.scrollWidth <= 320)).resolves.toBe(true);
 });
 test("surface และกลุ่มปุ่มไม่โค้งหรือติดกันเกินไปบน mobile", async ({ page }) => {
