@@ -6,9 +6,18 @@ import { SpeechPractice } from "@/features/speech/SpeechPractice";
 import { STATE_KEY } from "@/lib/storage/get";
 import { defaultAppState } from "@/lib/storage/schema";
 
+const gameVocabulary = [
+  { id: "arrive", word: "arrive", thaiMeanings: ["มาถึง"] },
+  { id: "leave", word: "leave", thaiMeanings: ["ออกเดินทาง"] },
+  { id: "lost", word: "lost", thaiMeanings: ["หลงทาง"] },
+  { id: "wait", word: "wait", thaiMeanings: ["รอคอย"] },
+  { id: "quiet", word: "quiet", thaiMeanings: ["เงียบ"] },
+  { id: "wide", word: "wide", thaiMeanings: ["กว้าง"] },
+];
+
 describe("critical components", () => {
   it("keeps writing input after checking and restores its draft", async () => { localStorage.setItem(STATE_KEY, JSON.stringify({ ...defaultAppState, drafts: { "sentence:sentence-22": "I can help my team." } })); render(<SentenceBuilder />); const input = await screen.findByLabelText("พิมพ์คำตอบภาษาอังกฤษ"); await waitFor(() => expect(input).toHaveValue("I can help my team.")); fireEvent.click(screen.getByRole("button", { name: "ตรวจคำตอบ" })); expect(input).toHaveValue("I can help my team."); expect(await screen.findByText("สิ่งที่ทำได้ดี")).toBeInTheDocument(); });
   it("shows a friendly fallback when speech recognition is unsupported", async () => { render(<SpeechPractice />); expect(await screen.findByText(/เบราว์เซอร์นี้ไม่รองรับ Speech Recognition/)).toBeInTheDocument(); expect(screen.getByText(/อ่านตามได้โดยไม่ให้คะแนน/)).toBeInTheDocument(); });
-  it("prevents answering a game question twice", () => { render(<GameBoard title="จับคู่คำกับความหมาย" />); fireEvent.click(screen.getByRole("button", { name: "มาถึง" })); expect(screen.getByText("ถูกต้อง เก่งมาก")).toBeInTheDocument(); screen.getAllByRole("button").filter((button) => ["ออกเดินทาง", "หลงทาง", "รอคอย"].includes(button.textContent ?? "")).forEach((button) => expect(button).toBeDisabled()); });
+  it("prevents answering a game question twice", () => { render(<GameBoard title="จับคู่คำกับความหมาย" vocabulary={gameVocabulary} />); fireEvent.click(screen.getByRole("button", { name: "มาถึง" })); expect(screen.getByText("ถูกต้อง เก่งมาก")).toBeInTheDocument(); screen.getAllByRole("button").filter((button) => ["ออกเดินทาง", "หลงทาง", "รอคอย"].includes(button.textContent ?? "")).forEach((button) => expect(button).toBeDisabled()); });
   it("handles an offline browser state without crashing core inputs", () => { vi.stubGlobal("navigator", { ...navigator, onLine: false }); render(<SentenceBuilder />); expect(screen.getByLabelText("พิมพ์คำตอบภาษาอังกฤษ")).toBeInTheDocument(); });
 });

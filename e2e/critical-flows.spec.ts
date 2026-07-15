@@ -20,9 +20,46 @@ test("ผู้ใช้ใหม่เลือกเป้าหมายแ�
 test("เรียนคำศัพท์ ตอบผิด และทบทวนคำผิด", async ({ page }) => { await page.goto("/review"); await page.getByRole("button", { name: "ดูคำตอบ" }).click(); await page.getByRole("button", { name: "จำไม่ได้" }).click(); await expect(page.getByText(/คำที่ 2|จบรอบแล้ว/)).toBeVisible(); });
 test("ตรวจประโยคแล้วข้อความยังอยู่", async ({ page }) => { await page.goto("/sentence-builder"); const input = page.getByLabel("พิมพ์คำตอบภาษาอังกฤษ"); await input.fill("I can help my team."); await page.getByRole("button", { name: "ตรวจคำตอบ" }).click(); await expect(input).toHaveValue("I can help my team."); });
 test("refresh แล้ว draft ยังอยู่", async ({ page }) => { await page.goto("/sentence-builder"); const input = page.getByLabel("พิมพ์คำตอบภาษาอังกฤษ"); await input.fill("We plan the meeting today."); await page.waitForTimeout(500); await page.reload(); await expect(input).toHaveValue("We plan the meeting today."); });
-test("เล่นเกมจบและ score ถูกต้อง", async ({ page }) => { await page.goto("/games/match-meaning"); for (let round = 0; round < 5; round += 1) { const answers = ["มาถึง", "เงียบ", "เป็นประโยชน์", "ตารางเวลา", "ยืนยัน"]; await page.getByRole("button", { name: answers[round], exact: true }).click(); await page.getByRole("button", { name: round === 4 ? "ดูคะแนน" : "ข้อต่อไป" }).click(); } await expect(page.getByText("50 คะแนน")).toBeVisible(); });
+test("เล่นเกมจบและเล่นรอบใหม่ได้คำใหม่", async ({ page }) => { await page.goto("/games/match-meaning"); const words: string[] = []; for (let round = 0; round < 5; round += 1) { words.push((await page.locator(".MuiCard-root h1").textContent()) ?? ""); await page.locator(".MuiCard-root button").first().click(); await page.getByRole("button", { name: round === 4 ? "ดูคะแนน" : "ข้อต่อไป" }).click(); } await expect(page.getByText(/^\d+ คะแนน$/)).toBeVisible(); await page.getByRole("button", { name: "เล่นอีกครั้งด้วยคำใหม่" }).click(); await expect(page.locator(".MuiCard-root h1")).not.toHaveText(words[0]); });
 test("export progress", async ({ page }) => { await page.goto("/settings"); const download = page.waitForEvent("download"); await page.getByRole("button", { name: "Export JSON" }).click(); expect((await download).suggestedFilename()).toMatch(/aquavocab-progress/); });
-test("vocabulary ใช้งานได้บน mobile", async ({ page }) => { await page.setViewportSize({ width: 320, height: 700 }); await page.goto("/vocabulary"); await expect(page.getByLabel(/ค้นหาคำศัพท์/)).toBeVisible(); await expect(page.locator("body").evaluate((body) => body.scrollWidth <= 320)).resolves.toBe(true); });
+test("vocabulary ใช้งานได้บน mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/vocabulary");
+
+  await expect(page.getByLabel(/ค้นหาคำศัพท์/)).toBeVisible();
+  await expect(page.getByText("5,200 ผลลัพธ์")).toBeVisible();
+  await expect(page.getByText(/\[object Object\]/)).toHaveCount(0);
+
+  const filters = page.getByRole("button", { name: "ตัวกรองเพิ่มเติม" });
+  await expect(filters).toHaveAttribute("aria-expanded", "false");
+  await filters.click();
+  await expect(filters).toHaveAttribute("aria-expanded", "true");
+
+  const firstWord = page.getByRole("heading", { name: "about", exact: true });
+  await expect(firstWord).toBeVisible();
+  expect((await firstWord.boundingBox())?.y).toBeLessThan(700);
+  await expect(page.locator("body").evaluate((body) => body.scrollWidth <= 320)).resolves.toBe(true);
+});
+test("surface และกลุ่มปุ่มไม่โค้งหรือติดกันเกินไปบน mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/vocabulary/words/about");
+
+  await expect(page.locator(".MuiCard-root").first()).toHaveCSS("border-radius", "12px");
+  await expect(page.getByRole("button", { name: "บันทึกคำนี้" })).toHaveCSS("border-radius", "8px");
+
+  const actionButtons = page.getByRole("button").filter({ hasText: /บันทึกคำนี้|รู้แล้ว|ยังไม่แม่น/ });
+  const boxes = await actionButtons.evaluateAll((buttons) => buttons.map((button) => {
+    const { top, bottom } = button.getBoundingClientRect();
+    return { top, bottom };
+  }));
+  const lastRowTop = Math.max(...boxes.map((box) => box.top));
+  const previousRowBottom = Math.max(...boxes.filter((box) => box.top < lastRowTop).map((box) => box.bottom));
+  expect(lastRowTop - previousRowBottom).toBeGreaterThanOrEqual(8);
+  await expect(page.locator("body").evaluate((body) => body.scrollWidth <= 320)).resolves.toBe(true);
+
+  await page.goto("/vocabulary/sets/ways-of-seeing");
+  await expect(page.locator("body").evaluate((body) => body.scrollWidth <= 320)).resolves.toBe(true);
+});
 test("ไม่มี API key แล้ว Song Lab ยังใช้ได้", async ({ page }) => { await page.goto("/songs"); await expect(page.getByText("Morning light across my room")).toBeVisible(); await page.getByRole("tab", { name: /Provider/ }).click(); await expect(page.getByText(/ยังไม่ได้เชื่อมต่อ provider/)).toBeVisible(); });
 test("speech ไม่รองรับแล้วหน้าไม่ crash", async ({ page }) => { await page.addInitScript(() => { Object.defineProperty(window, "SpeechRecognition", { value: undefined }); Object.defineProperty(window, "webkitSpeechRecognition", { value: undefined }); }); await page.goto("/practice/speaking"); await expect(page.getByText(/ไม่รองรับ Speech Recognition/)).toBeVisible(); });
 test("offline fallback เปิดได้", async ({ page }) => { await page.goto("/offline.html"); await expect(page.getByText("ตอนนี้ออฟไลน์อยู่")).toBeVisible(); });
