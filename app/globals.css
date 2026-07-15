@@ -6,9 +6,22 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; overflow-x: hidden; }
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: 1400;
+  inset: -100vh 0 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(101, 188, 232, .5) 0 1.5px, transparent 2px);
+  background-size: 46px 46px;
+  opacity: .28;
+  animation: aqua-snow 20s linear infinite;
+}
+body::after { background-size: 73px 73px; opacity: .18; animation-duration: 31s; animation-delay: -11s; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; }
 ::selection { background: #8be7e0; color: #082f49; }
+@keyframes aqua-snow { to { transform: translate3d(22px, 100vh, 0); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

@@ -46,6 +46,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); };
   }, []);
 
+  useEffect(() => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }, [pathname]);
+
   const navigation = <>
     <Stack direction="row" style={{ alignItems: "center" }} spacing={1.25} sx={{ px: 2.5, py: 3 }}>
       <Box sx={{ width: 42, height: 42, borderRadius: "15px 15px 15px 5px", background: "linear-gradient(135deg,#087F8C,#65BCE8)", display: "grid", placeItems: "center", color: "white", fontWeight: 900, fontSize: 22 }}>A</Box>

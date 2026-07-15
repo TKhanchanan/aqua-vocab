@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GameBoard } from "@/features/games/GameBoard";
 import { SentenceBuilder } from "@/features/sentence/SentenceBuilder";
 import { SpeechPractice } from "@/features/speech/SpeechPractice";
+import { WordActions } from "@/features/vocabulary/WordActions";
 import { STATE_KEY } from "@/lib/storage/get";
 import { defaultAppState } from "@/lib/storage/schema";
 
@@ -20,4 +21,5 @@ describe("critical components", () => {
   it("shows a friendly fallback when speech recognition is unsupported", async () => { render(<SpeechPractice />); expect(await screen.findByText(/เบราว์เซอร์นี้ไม่รองรับ Speech Recognition/)).toBeInTheDocument(); expect(screen.getByText(/อ่านตามได้โดยไม่ให้คะแนน/)).toBeInTheDocument(); });
   it("prevents answering a game question twice", () => { render(<GameBoard title="จับคู่คำกับความหมาย" vocabulary={gameVocabulary} />); fireEvent.click(screen.getByRole("button", { name: "มาถึง" })); expect(screen.getByText("ถูกต้อง เก่งมาก")).toBeInTheDocument(); screen.getAllByRole("button").filter((button) => ["ออกเดินทาง", "หลงทาง", "รอคอย"].includes(button.textContent ?? "")).forEach((button) => expect(button).toBeDisabled()); });
   it("handles an offline browser state without crashing core inputs", () => { vi.stubGlobal("navigator", { ...navigator, onLine: false }); render(<SentenceBuilder />); expect(screen.getByLabelText("พิมพ์คำตอบภาษาอังกฤษ")).toBeInTheDocument(); });
+  it("highlights saved and confidence actions after selection", async () => { render(<WordActions id="careless" />); await waitFor(() => expect(screen.getByRole("button", { name: "บันทึกคำนี้" })).toBeVisible()); fireEvent.click(screen.getByRole("button", { name: "บันทึกคำนี้" })); expect(screen.getByRole("button", { name: "บันทึกแล้ว" })).toHaveClass("MuiButton-contained"); fireEvent.click(screen.getByRole("button", { name: "รู้แล้ว" })); expect(screen.getByRole("button", { name: "รู้แล้ว" })).toHaveClass("MuiButton-contained"); fireEvent.click(screen.getByRole("button", { name: "ยังไม่แม่น" })); expect(screen.getByRole("button", { name: "ยังไม่แม่น" })).toHaveClass("MuiButton-contained"); expect(screen.getByRole("button", { name: "รู้แล้ว" })).toHaveClass("MuiButton-outlined"); });
 });

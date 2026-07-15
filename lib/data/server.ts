@@ -19,7 +19,8 @@ export async function getVocabularyById(id: string) {
 
 export async function getVocabularySets(): Promise<VocabularySet[]> {
   const index = await getVocabularyIndex();
-  const curated = curatedSets.map(([id, title, description, level, type], setIndex) => ({ id, title, description, level: level as CEFRLevel, type: type as VocabularySet["type"], words: index.slice(setIndex * 8, setIndex * 8 + 8).map((entry) => entry.id) }));
+  const curatedPatterns = [/(eye|look|sight|view|gaze|glance|stare|watch|visual|optic)/, /tion$/, /(affect|effect|impact|cause|result|change)/, /(accept|except|expect)/, /(work|office|business|career|job|meeting|team|project|report|email)/, /(airport|airplane|aeroplane|airline|flight|travel|depart|arriv|hotel)/];
+  const curated = curatedSets.map(([id, title, description, level, type], setIndex) => ({ id, title, description, level: level as CEFRLevel, type: type as VocabularySet["type"], words: index.filter((entry) => curatedPatterns[setIndex].test(entry.normalizedWord)).slice(0, 8).map((entry) => entry.id) }));
   const generatedTypes: VocabularySet["type"][] = [
     ...Array<VocabularySet["type"]>(29).fill("confusing"),
     ...Array<VocabularySet["type"]>(30).fill("family"),
@@ -28,8 +29,8 @@ export async function getVocabularySets(): Promise<VocabularySet[]> {
     ...Array.from({ length: 36 }, (_, index) => (["meaning", "antonym", "spelling", "situation"] as const)[index % 4]),
   ];
   const generated = generatedTypes.map((type, setIndex) => {
-    const start = 48 + setIndex * 12;
-    const words = index.slice(start, start + 12);
+    const stride = Math.floor(index.length / 12);
+    const words = Array.from({ length: 12 }, (_, wordIndex) => index[(setIndex * 17 + wordIndex * stride) % index.length]);
     const typeTitles: Record<VocabularySet["type"], string> = { family: "Word family", prefix: "คำขึ้นต้นคล้ายกัน", suffix: "คำลงท้ายคล้ายกัน", confusing: "คำที่ต้องแยกให้ชัด", meaning: "ความหมายที่เชื่อมโยง", antonym: "คู่ความหมายตรงข้าม", spelling: "ฝึกสังเกตตัวสะกด", situation: "คำในสถานการณ์เดียวกัน" };
     return { id: `set-${setIndex + 7}`, title: `${typeTitles[type]} · ชุด ${setIndex + 1}`, description: `เรียน ${words.length} คำผ่านรูปแบบที่ช่วยเชื่อมความจำ`, level: (words[0]?.level ?? "A1") as CEFRLevel, type, words: words.map((entry) => entry.id) };
   });
