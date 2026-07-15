@@ -3,6 +3,7 @@
 import BookmarkRounded from "@mui/icons-material/BookmarkRounded";
 import FilterListRounded from "@mui/icons-material/FilterListRounded";
 import SearchRounded from "@mui/icons-material/SearchRounded";
+import ShuffleRounded from "@mui/icons-material/ShuffleRounded";
 import TuneRounded from "@mui/icons-material/TuneRounded";
 import {
   Alert,
@@ -31,6 +32,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CEFRChip } from "@/components/CEFRChip";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
+import { shuffle } from "@/lib/services/text";
 import { filterVocabulary } from "@/lib/services/vocabulary";
 import { useAppState } from "@/lib/storage/use-app-state";
 import type { CEFRLevel, VocabularySummary } from "@/lib/types/vocabulary";
@@ -51,7 +53,10 @@ export function VocabularyLibrary() {
   const level = params.get("level") ?? "all";
   const pos = params.get("pos") ?? "all";
   const topic = params.get("topic") ?? "all";
+  const order = params.get("order") === "az" ? "az" : "random";
   const page = Math.max(1, Number(params.get("page") ?? 1));
+  const [dailySeed] = useState(() => Math.floor(Date.now() / 86_400_000));
+  const shuffleSeed = Number(params.get("shuffle")) || dailySeed;
   const [filtersOpen, setFiltersOpen] = useState(pos !== "all" || topic !== "all");
   const { state } = useAppState();
 
@@ -85,12 +90,30 @@ export function VocabularyLibrary() {
     () => filterVocabulary(items, { query, level, partOfSpeech: pos, topic }),
     [items, query, level, pos, topic],
   );
-  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const ordered = useMemo(
+    () => order === "random" ? shuffle(filtered, shuffleSeed) : filtered,
+    [filtered, order, shuffleSeed],
+  );
+  const visible = ordered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const extraFilterCount = Number(pos !== "all") + Number(topic !== "all");
   const resetFilters = () => {
     setQuery("");
     setFiltersOpen(false);
-    router.replace(pathname);
+    const next = new URLSearchParams(params);
+    ["q", "level", "pos", "topic", "page"].forEach((name) => next.delete(name));
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  };
+  const setOrder = (value: "random" | "az") => {
+    const next = new URLSearchParams(params);
+    if (value === "random") {
+      next.delete("order");
+      next.set("shuffle", String(Date.now()));
+    } else {
+      next.set("order", "az");
+      next.delete("shuffle");
+    }
+    next.delete("page");
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
 
   const extraFilters = (
@@ -169,9 +192,19 @@ export function VocabularyLibrary() {
             <Grid size={8}>{extraFilters}</Grid>
           </Grid>
 
-          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mt: 2 }}>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }, mt: 2 }}>
             <Typography sx={{ fontWeight: 800 }}>{filtered.length.toLocaleString("th-TH")} ผลลัพธ์</Typography>
-            {(query || level !== "all" || extraFilterCount > 0) && <Button size="small" onClick={resetFilters}>ล้างตัวกรอง</Button>}
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+              {(query || level !== "all" || extraFilterCount > 0) && <Button size="small" onClick={resetFilters}>ล้างตัวกรอง</Button>}
+              {order === "random" && <Button size="small" startIcon={<ShuffleRounded />} onClick={() => setParam("shuffle", String(Date.now()))}>สุ่มใหม่</Button>}
+              <FormControl size="small" sx={{ minWidth: 120, ml: "auto" }}>
+                <InputLabel>ลำดับคำ</InputLabel>
+                <Select label="ลำดับคำ" value={order} onChange={(event) => setOrder(event.target.value as "random" | "az")}>
+                  <MenuItem value="random">สุ่มคำ</MenuItem>
+                  <MenuItem value="az">A–Z</MenuItem>
+                </Select>
+              </FormControl>
+            </Stack>
           </Stack>
         </CardContent>
       </Card>
