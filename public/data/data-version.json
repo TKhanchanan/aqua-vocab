@@ -1,0 +1,17 @@
+{
+  "dataVersion": "2026.07.1",
+  "entries": 5200,
+  "vocabularySets": 120,
+  "confusingSets": 30,
+  "wordFamilySets": 30,
+  "affixSets": 20,
+  "generatedAt": "2026-07-15T09:59:35.744Z",
+  "levels": {
+    "A1": 800,
+    "A2": 950,
+    "B1": 1100,
+    "B2": 1100,
+    "C1": 750,
+    "C2": 500
+  }
+}

@@ -1,0 +1,4 @@
+import { Box, Card, CardActionArea, CardContent, Grid, Typography } from "@mui/material";
+import { PageHeader } from "@/components/PageHeader";
+import { games } from "@/lib/data/content";
+export default function GamesPage() { return <Box sx={{ maxWidth: 1050, mx: "auto", p: { xs: 2, sm: 3, lg: 5 } }}><PageHeader eyebrow="GAMES" title="จำศัพท์ผ่านเกมสั้น ๆ" description="ทุกเกมมีโหมดไม่จับเวลา หยุดพักได้ และป้องกันการกดตอบซ้ำ" /><Grid container spacing={2}>{games.map(([id, title, description], index) => <Grid key={id} size={{ xs: 12, sm: 6 }}><Card><CardActionArea href={`/games/${id}`}><CardContent><Typography color="primary" style={{ fontWeight: 900 }}>0{index + 1}</Typography><Typography variant="h3">{title}</Typography><Typography color="text.secondary" sx={{ mt: .5 }}>{description}</Typography></CardContent></CardActionArea></Card></Grid>)}</Grid></Box>; }

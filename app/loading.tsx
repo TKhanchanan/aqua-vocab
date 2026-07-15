@@ -1,0 +1,2 @@
+import { Box, Skeleton, Stack } from "@mui/material";
+export default function Loading() { return <Box sx={{ maxWidth: 1080, mx: "auto", p: { xs: 2, sm: 3, lg: 5 } }}><Skeleton width="45%" height={56} /><Skeleton width="70%" /><Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 4 }}><Skeleton variant="rounded" height={180} sx={{ flex: 1 }} /><Skeleton variant="rounded" height={180} sx={{ flex: 1 }} /></Stack></Box>; }
