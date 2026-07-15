@@ -15,6 +15,7 @@ import { BottomNavigation, BottomNavigationAction, Box, Chip, Drawer, List, List
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Snowfall } from "@/components/Snowfall";
 
 const mainItems = [
   { label: "วันนี้", href: "/", icon: <HomeRounded /> },
@@ -59,7 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <Box sx={{ mt: "auto", p: 2 }}><Chip icon={online ? undefined : <WifiOffRounded />} label={online ? "พร้อมเรียนออฟไลน์" : "กำลังใช้งานออฟไลน์"} color={online ? "success" : "warning"} variant="outlined" sx={{ width: "100%" }} /></Box>
   </>;
 
-  return <Box sx={{ minHeight: "100dvh" }}>
+  return <Box sx={{ minHeight: "100dvh" }}><Snowfall />
     {desktop && <Drawer variant="permanent" sx={{ width: 250, "& .MuiDrawer-paper": { width: 250, border: 0, backgroundImage: "none" } }}>{navigation}</Drawer>}
     {!online && <Box role="status" sx={{ position: "fixed", top: 0, left: desktop ? 250 : 0, right: 0, zIndex: 1300, bgcolor: "warning.main", color: "white", textAlign: "center", py: .5, fontWeight: 700 }}>ออฟไลน์อยู่ — บทเรียนที่เปิดแล้วและข้อมูลที่บันทึกยังใช้ได้</Box>}
     <Box component="main" sx={{ ml: desktop ? "250px" : 0, pb: desktop ? 4 : "calc(88px + var(--safe-bottom))", minHeight: "100dvh" }}>{children}</Box>
